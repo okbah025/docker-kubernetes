@@ -1,0 +1,54 @@
+version: "3.8"
+services:
+  mongodb:
+    image: "mongo"
+    volumes:
+      - data:/data/db
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=oumou
+      - MONGO_INITDB_ROOT_PASSWORD=secret
+    env_file:
+      - ./env/mongo.env
+    networks:
+      - demogoals 
+  backend:
+    #build: ./backend
+    build: 
+      context: ./backend
+      dockerfile: Dockerfile
+      #args 
+      #   some-arg: 1 = pour ARG de dockerfile
+    ports:
+        - '80:80'
+    volumes:
+      - logs:/app/logs
+      - ./backend:/app
+      - /app/node_modules
+    env_file:
+      - ./env/backend.env
+    depends_on:
+      - mongodb
+    networks:
+      - demogoals
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - '3000:3000'
+    volumes:
+      - .frontend/src:/app/src
+      - /app/node_modules
+    stdin_open: true
+    tty: true
+    container_name: frontend
+    networks:
+      - demogoals
+    depends_on:
+      - backend
+
+volumes:
+  data:
+  logs:
+networks:
+  demogoals:

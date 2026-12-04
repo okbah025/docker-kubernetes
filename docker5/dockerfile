@@ -1,0 +1,5 @@
+FROM node:slim
+
+WORKDIR /app
+
+ENTRYPOINT [ "npm" ]

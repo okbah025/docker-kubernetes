@@ -1,0 +1,73 @@
+services:
+  db:
+    image: postgres:16
+    restart: always
+    environment:
+      - POSTGRES_USER=oumou
+      - POSTGRES_PASSWORD=secret
+      - POSTGRES_DB=prac
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - practice1
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U oumou -d prac"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 2s
+  back:
+    container_name: back
+    depends_on:
+      db:
+        condition: service_healthy
+    build: 
+      context: ./back
+      dockerfile: dockerfile
+      target: development
+    environment:
+      - PORT=3000
+    env_file:
+      - ./back/.env 
+    ports:
+      - "3000:3000"
+      - "5555:5555"
+    volumes:
+      - ./back:/back
+    networks:
+      - practice1
+    develop:
+      watch:
+        - action: sync+restart
+          path: ./back
+          target: /back
+        - action: rebuild
+          path: ./back/package.json
+  front:
+    container_name: front
+    build: 
+      context: ./front
+      dockerfile: dockerfile
+      target: development
+    environment:
+      - PORT=5173
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./front:/front
+    networks:
+      - practice1
+    develop:
+      watch:
+        - action: sync+restart
+          path: ./front
+          target: /front
+        - action: rebuild
+          path: ./front/package.json
+
+volumes:
+  pgdata:
+networks:
+  practice1:

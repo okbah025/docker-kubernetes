@@ -1,0 +1,4 @@
+mettre en place trois conteneurs:
+Un de front: node
+Un de back : node
+Un de postgres: postgres
